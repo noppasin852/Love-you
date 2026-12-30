@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love You</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Prompt", "Sarabun", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: #ffeef2;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 16px;
+      color: #666666;
+      font-weight: 500;
+    }
+
+    .gif-box {
+      width: 180px;
+      margin: 0 auto 20px;
+    }
+
+    .gif-box img {
+      width: 100%;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .question {
+      margin: 0 0 24px;
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #222222;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-yes {
+      background: #ff3b61;
+      color: #ffffff;
+    }
+
+    .btn-no {
+      background: #e5e7eb;
+      color: #4b5563;
+      transition: transform 0.08s ease;
+    }
+
+    .result-emoji {
+      font-size: 52px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff3b61;
+      margin-bottom: 12px;
+    }
+
+    .result-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #666666;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <p class="subtitle">จะปีใหม่แล้วไม่รู้จะขออะไร ขอเป็นแฟนได้ป่ะ</p>
+    <div class="gif-box">
+      <img
+        src="https://media.tenor.com/5cHmj52G14sAAAAM/crayon-shin-chan-shining-eyes.gif"
+        alt="Shinchan"
+      >
+    </div>
+    <div class="question">จะสิ้นปีแล้ว<br>มาเป็นแฟนกันได้ยัง?</div>
+    <div class="btn-group">
+      <button type="button" class="btn-yes" id="yesBtn" onclick="agree()">เป็น</button>
+      <button type="button" class="btn-no" id="noBtn">ไม่เป็น</button>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noTexts = [
+      "ไม่เป็น",
+      "แน่ใจนะ?",
+      "หนีแล้วนะ",
+      "กดไม่โดนหรอก",
+      "ลองอีกที",
+      "ลองใหม่อีกที",
+      "ไม่ยอมจริงหรอ",
+      "ไม่รักกันหรอ",
+      "🥺",
+      "ไม่ยอมจริงโกรธแล้วนะ",
+      "จะงอนแล้วนะ",
+      "ยอมเถอะ",
+      "ยอมแพ้เถอะ",
+      "ยอมเถอะ",
+      "สู้ๆนะ😘",
+      "ไม่ให้กดหรอก🤪"
+    ];
+    let tries = 0;
+
+    function overlaps(a, b, gap) {
+      return !(
+        a.right + gap < b.left ||
+        a.left - gap > b.right ||
+        a.bottom + gap < b.top ||
+        a.top - gap > b.bottom
+      );
+    }
+
+    function dodgeButton(e) {
+      if (e) e.preventDefault();
+
+      tries += 1;
+      noBtn.textContent = noTexts[Math.min(tries, noTexts.length - 1)];
+
+      const yesRect = yesBtn.getBoundingClientRect();
+      const pad = 16;
+      const w = noBtn.offsetWidth || 100;
+      const h = noBtn.offsetHeight || 46;
+      const maxX = Math.max(pad, window.innerWidth - w - pad);
+      const maxY = Math.max(pad, window.innerHeight - h - pad);
+
+      noBtn.style.position = "fixed";
+      noBtn.style.zIndex = "9999";
+
+      for (let i = 0; i < 30; i += 1) {
+        const x = pad + Math.random() * Math.max(0, maxX - pad);
+        const y = pad + Math.random() * Math.max(0, maxY - pad);
+        const box = { left: x, top: y, right: x + w, bottom: y + h };
+        if (!overlaps(box, yesRect, 14)) {
+          noBtn.style.left = `${x}px`;
+          noBtn.style.top = `${y}px`;
+          return;
+        }
+      }
+
+      noBtn.style.left = `${pad}px`;
+      noBtn.style.top = `${pad}px`;
+    }
+
+    ["pointerenter", "pointerdown", "touchstart", "focus", "click"].forEach((evt) => {
+      noBtn.addEventListener(evt, dodgeButton, { passive: false });
+    });
+
+    function agree() {
+      noBtn.remove();
+      document.getElementById("card").innerHTML = `
+        <div class="result-emoji">❤️</div>
+        <div class="result-title">เย้! เป็นแฟนกันแล้วนะ</div>
+        <div class="result-text">
+          ขอบคุณที่ตอบตกลงนะ ปีใหม่นี้และปีต่อๆ ไป<br>
+          ขอเคาท์ดาวน์ข้างๆ เธอเลย!
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
